@@ -15,17 +15,25 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
-from inventory.views import products,product_detail,category_products,supplier_products,signup,login,logout,user_products
+from django.urls import path, include
+from inventory.views import category_products,supplier_products,signup,login,logout,user_products
+from rest_framework.routers import DefaultRouter
+from inventory.views import ProductViewSet
+
+router = DefaultRouter()
+router.register(r'products',ProductViewSet)
+
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('products/',products),
-    path('products/<int:id>/',product_detail),
     path('categories/<int:id>/products/',category_products),
     path('suppliers/<int:id>/products/',supplier_products),
     path('auth/signup/',signup),
     path('auth/login/',login),
     path('auth/logout/',logout),
     path('users/<int:id>/products/',user_products),
+    path('api/', include(router.urls)),
 ]
+
+
