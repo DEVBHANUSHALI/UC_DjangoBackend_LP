@@ -23,8 +23,6 @@ from inventory.views import ProductViewSet
 router = DefaultRouter()
 router.register(r'products',ProductViewSet)
 
-
-
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('categories/<int:id>/products/',category_products),

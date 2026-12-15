@@ -5,7 +5,7 @@ class ProductPermission(BasePermission):
     def has_permission(self , request , view):
 
         # Allow everyone to view products
-        if view.action in ["list", "retrieve"]:
+        if view.action in ["list", "retrieve","recently_added","low_stock"]:
             return True
 
         # Block users who are not logged in

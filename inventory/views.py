@@ -9,15 +9,72 @@ from rest_framework import viewsets
 from .serializers import ProductSerializer
 from .permissions import ProductPermission
 from rest_framework.authentication import TokenAuthentication
-
+#TASK 5
+from .filters import ProductFilter
+from rest_framework.filters import SearchFilter
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import OrderingFilter
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer #When handling Product API requests, use ProductSerializer to serialize and validate the data.
     permission_classes = [ProductPermission]
     authentication_classes = [TokenAuthentication]
+
+    filterset_class = ProductFilter    
+    #This tells DRF to use the filtering rules we created in filters.py.
+
+    filter_backends = [DjangoFilterBackend, SearchFilter,OrderingFilter]
+    search_fields = ['name', 'sku']
+    ordering_fields = ['price', 'stock', 'name']
+# - filter_backends: Tells DRF which filtering/searching tools to use.
+# - DjangoFilterBackend: Handles our existing category, supplier and price filters.
+# - SearchFilter: Handles text-based searching.
+# - search_fields: Specifies which Product fields can be searched.
+# - ordering_fields: Specifies which fields users are allowed to order by.
+
+
+    @action(detail=False,methods =['get'],url_path='recently-added')
+    def recently_added(self, request):
+        products = Product.objects.all().order_by('-created_at')
+        serializer = self.get_serializer(products, many=True)
+        return Response(serializer.data)
+
+
+    @action(detail=False,methods=['get'],url_path = 'low-stock')
+    def low_stock(self, request):
+        products = Product.objects.filter(stock__lt=10)
+        serializer = self.get_serializer(products, many=True)
+        return Response(serializer.data)
+
+
+
+
+
+
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 def category_products(request,id):
     products = Product.objects.filter(category_id=id)

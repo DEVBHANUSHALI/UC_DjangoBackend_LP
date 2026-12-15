@@ -12,6 +12,8 @@ class Product(models.Model):
     supplier = models.ForeignKey("Supplier",on_delete=models.CASCADE)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
 
+    sku = models.CharField(max_length = 50, unique=True)
+
     def __str__(self):
         return self.name
 
